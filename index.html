@@ -1,0 +1,410 @@
+<!doctype html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><style>body{margin:0}[hidden]{display:none!important}</style></head><body><title>Eco Rescue Mission</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito:wght@500;700;800&display=swap">
+<style>
+/* satu dunia visual: papan kayu & daun di atas rimba */
+:root{--rimba:#143d2b;--daun:#2f8f4e;--pupus:#bfe38a;--tanah:#7a4a26;--sungai:#1d7fae;--kertas:#fff8e6;--tinta:#22301f;--emas:#f6b93b;--salah:#b63a2b;
+--display:'Baloo 2',ui-rounded,system-ui,sans-serif;--body:'Nunito',system-ui,sans-serif}
+body{background:var(--rimba);color:var(--tinta);font:500 16px/1.55 var(--body);padding-block:12px 32px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+*{box-sizing:border-box}
+#app{max-width:860px;margin:0 auto;display:grid;gap:14px}
+h1,h2,h3{font-family:var(--display);line-height:1.15;margin:0;text-wrap:balance}
+h2{font-size:1.6rem}h3{font-size:1.2rem}p{margin:0}
+.panel{background:var(--kertas);border:4px solid var(--tanah);border-radius:18px;padding:16px;display:grid;gap:12px;min-width:0}
+.scene{position:relative;border-radius:18px;overflow:hidden;border:4px solid var(--tanah);line-height:0;background:#9ed8ee}
+.scene>svg{width:100%;height:auto}
+.title{text-align:center;color:var(--kertas)}
+.title h1{font-size:clamp(2.3rem,9vw,4.4rem);font-weight:800;color:var(--emas);text-shadow:0 5px 0 #6b3b12;letter-spacing:.01em}
+.title p{font:600 clamp(1.05rem,3.6vw,1.4rem) var(--display);color:var(--pupus)}
+button{font:800 1rem var(--body);color:var(--tinta);cursor:pointer}
+.btn{background:var(--emas);border:0;border-radius:14px;padding:12px 22px;box-shadow:0 5px 0 #8a5a10}
+.btn:active{transform:translateY(3px);box-shadow:0 2px 0 #8a5a10}
+.btn.alt{background:var(--pupus);box-shadow:0 5px 0 #4d7a2a}
+.btn:disabled{opacity:.45;cursor:default}
+button:focus-visible,[tabindex]:focus-visible{outline:3px solid var(--sungai);outline-offset:2px}
+.row{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;align-items:center}
+.hud{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;color:var(--kertas)}
+.hud button{background:var(--kertas);border:0;border-radius:10px;padding:7px 12px}
+.hud b{font-family:var(--display);flex:1;min-width:130px}
+.pts{background:var(--emas);color:var(--tinta);border-radius:20px;padding:3px 12px;font-weight:800;font-variant-numeric:tabular-nums}
+.bar{height:10px;background:#0b2519;border-radius:9px;overflow:hidden;flex:1 0 100%}
+.bar i{display:block;height:100%;background:var(--pupus);transition:width .6s}
+.bird{display:flex;gap:10px;align-items:flex-start}
+.bird>svg{width:68px;flex:none}
+.bubble{background:#fff;border:2px solid var(--daun);border-radius:4px 16px 16px 16px;padding:10px 14px;min-width:0;flex:1}
+.pool,.zone{display:flex;flex-wrap:wrap;gap:8px;align-content:flex-start;justify-content:center}
+.pool{min-height:70px;background:#efe3c2;border-radius:12px;padding:10px}
+.zones{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px}
+.box{border:3px dashed var(--daun);border-radius:14px;padding:8px;display:grid;grid-template-rows:auto 1fr;gap:6px;background:#f4fbe6;min-width:0}
+.box h3{text-align:center}
+.box .zone{min-height:96px}
+.chip{display:grid;justify-items:center;gap:2px;width:86px;background:#fff;border:2px solid var(--tanah);border-radius:12px;padding:6px 3px;font-size:.8rem;line-height:1.2;touch-action:none;user-select:none;-webkit-user-select:none;cursor:grab}
+.chip svg{width:44px;height:44px}
+.chip.sel{outline:4px solid var(--sungai);background:#dff3ff}
+.chip.ok{border-color:var(--daun);background:#e1f6d5}.chip.no{border-color:var(--salah);background:#fde0da}
+.chip.text{width:100%;max-width:340px;font-size:.9rem;padding:10px}
+.ghost{position:fixed;pointer-events:none;z-index:50;transform:translate(-50%,-50%) rotate(-4deg)}
+.chain{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:4px}
+.slot{width:94px;min-height:94px;border:3px dashed var(--daun);border-radius:14px;background:#f4fbe6;display:flex;align-items:center;justify-content:center;flex-direction:column;font-weight:800;color:#5a7a50}
+.slot>small{pointer-events:none}.slot:has(.chip)>small{display:none}
+.arrow{font:800 1.5rem var(--display);color:var(--tanah)}
+.webwrap{overflow-x:auto}
+.web{position:relative;width:100%;max-width:640px;height:520px;margin:0 auto}
+.web svg.lines{position:absolute;inset:0;width:100%;height:100%}
+.web .node{position:absolute;transform:translate(-50%,-50%)}
+.web .slot{width:92px;min-height:90px}
+.web .chip{width:84px}
+.fixed{cursor:default;background:#e9f5d8}
+.fb{border-radius:12px;padding:12px 14px;border:3px solid var(--daun);background:#e9f8df}
+.fb.no{border-color:var(--salah);background:#fdeae6}
+.fb ul{margin:6px 0 0;padding-left:20px}
+.opts{display:grid;gap:8px}
+.opt{text-align:left;background:#fff;border:2px solid var(--tanah);border-radius:12px;padding:11px 14px;font-weight:700}
+.opt.ok{background:#d8f2c8;border-color:var(--daun)}.opt.no{background:#fbd9d2;border-color:var(--salah)}
+.opt:disabled{cursor:default;color:var(--tinta)}
+.hot{position:absolute;transform:translate(-50%,-50%);width:11%;min-width:36px;aspect-ratio:1;border-radius:50%;background:#fffd;border:3px solid var(--emas);padding:3px;animation:pulse 2s infinite}
+.hot svg{width:100%;height:100%}.hot.seen{border-color:var(--daun);animation:none;background:#e5f8d8}
+@keyframes pulse{50%{box-shadow:0 0 0 7px #f6b93b66}}
+.duo{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:10px}
+figure{margin:0;display:grid;gap:4px}figcaption{font-weight:800;text-align:center}
+.meters{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;font-weight:800;font-size:.85rem}
+.meters .bar{background:#ddd0aa;display:block}.meters .bar i{background:var(--daun)}
+.river{position:relative;height:300px;border-radius:14px;overflow:hidden;background:repeating-linear-gradient(170deg,#4aa9cf 0 22px,#3d9bc3 22px 44px);border:4px solid var(--tanah)}
+.junk{position:absolute;transform:translate(-50%,-50%);background:#ffffffb8;border:0;border-radius:14px;padding:4px;width:76px;font-size:.72rem;line-height:1.1}
+.junk svg{width:42px;height:42px}
+.map{display:grid;gap:12px;position:relative}
+.map::before{content:"";position:absolute;left:50%;top:20px;bottom:20px;border-left:7px dashed #c9a46a}
+.stop{position:relative;width:min(100%,430px);display:flex;gap:12px;align-items:center;text-align:left;background:var(--kertas);border:4px solid var(--tanah);border-radius:18px;padding:10px 14px}
+.stop:nth-child(even){justify-self:end}
+.stop svg{width:54px;height:54px;flex:none}.stop span{display:block;font-weight:500;font-size:.85rem}
+.stop:disabled{filter:grayscale(1) brightness(.75);cursor:default}
+.badges{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;text-align:center}
+.badge{border:2px solid var(--emas);border-radius:14px;padding:8px;background:#fff;font-weight:800;font-size:.85rem}
+.badge svg{width:52px;height:52px}.badge.off{filter:grayscale(1);opacity:.5}
+.big{font:800 3.2rem/1 var(--display);text-align:center;color:var(--daun);font-variant-numeric:tabular-nums}
+.center{text-align:center}
+@media (max-width:600px){.web .slot{width:68px;min-height:72px}.web .chip{width:62px;font-size:.7rem}.web .chip svg{width:34px;height:34px}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+<div id="app"></div>
+<script>
+const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
+const app=$('#app');
+const shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+
+/* ---------- ILUSTRASI ---------- */
+const S=(b,v='0 0 64 64')=>`<svg viewBox="${v}" aria-hidden="true">${b}</svg>`;
+const c=(x,y,r,f)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${f}"/>`;
+const e=(x,y,a,b,f)=>`<ellipse cx="${x}" cy="${y}" rx="${a}" ry="${b}" fill="${f}"/>`;
+const p=(d,f,s,w=3)=>`<path d="${d}" fill="${f||'none'}"${s?` stroke="${s}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"`:''}/>`;
+const eye=(x,y,r=2.4)=>c(x,y,r,'#16210f');
+const I={
+pohon:p('M28 62V36h8v26z','#7a4a26')+c(32,22,18,'#2f8f4e')+c(18,32,12,'#3ea35c')+c(46,32,12,'#27794a'),
+rumput:p('M8 58C10 40 8 32 4 24C18 32 18 46 20 58C20 34 28 20 32 8C38 22 40 40 40 58C44 42 50 32 61 26C54 40 55 50 56 58Z','#4caf50'),
+burung:e(30,36,19,15,'#e8792c')+c(44,24,11,'#e8792c')+p('M53 22l10 4-10 4z','#f6c33b')+p('M14 36q14-12 25 3q-12 12-25-3','#9c4a17')+p('M13 33L2 24l5 20z','#9c4a17')+eye(47,22)+p('M28 50v9M36 50v9',0,'#7a4a26'),
+belalang:p('M22 38L14 18l-9 38M42 40l6 16M32 42l-2 14',0,'#3d7a22',4)+e(32,36,24,9,'#7cc243')+c(52,32,10,'#8fd154')+eye(55,29,3)+p('M52 23Q52 10 62 8M48 24Q42 12 46 5',0,'#3d7a22',2),
+jamur:p('M24 34h16l3 24H21z','#f3e3c3')+p('M5 36C8 4 56 4 59 36Z','#c8472f')+c(22,22,5,'#fff')+c(40,18,4,'#fff')+c(48,29,3,'#fff'),
+air:p('M32 4C44 22 52 32 52 42a20 20 0 0 1-40 0C12 32 20 22 32 4Z','#2e9fd6')+p('M22 40q0 12 11 14',0,'#cdefff',4),
+tanah:p('M3 52q10-30 30-28q22 2 28 28v8H3z','#8a5a30')+c(18,48,3,'#c99a66')+c(36,36,3,'#5c391c')+c(46,50,4,'#c99a66')+p('M30 24q0-12 10-14q0 12-10 14','#4caf50'),
+matahari:c(32,32,14,'#ffc82e')+p('M32 3v9M32 52v9M3 32h9M52 32h9M12 12l6 6M46 46l6 6M52 12l-6 6M18 46l-6 6',0,'#f39c12',5),
+udara:p('M4 22h34a8 8 0 1 0-8-9M4 34h48a8 8 0 1 1-8 9M4 46h22a7 7 0 1 1-7 8',0,'#5bb8d4',5),
+katak:e(32,42,24,17,'#52a83f')+c(20,22,10,'#52a83f')+c(44,22,10,'#52a83f')+c(20,21,5,'#fff')+c(44,21,5,'#fff')+eye(20,21,3)+eye(44,21,3)+p('M18 42q14 10 28 0',0,'#1f4d18')+e(10,57,9,4,'#3d8a2e')+e(54,57,9,4,'#3d8a2e'),
+ular:p('M8 56C60 60 56 40 30 40S6 24 40 18',0,'#b8892b',11)+e(45,17,11,8,'#8d661b')+eye(48,14)+p('M56 18l7-2M56 18l7 4',0,'#c0392b',2),
+elang:p('M32 30C20 8 8 10 1 18q10 2 12 10q-6 0-9 4q16 14 28 8q12 6 28-8q-3-4-9-4q2-8 12-10C56 10 44 8 32 30Z','#6b4426')+e(32,38,9,16,'#8a5a30')+c(32,22,9,'#f3e9d4')+p('M29 24h6l-3 9z','#f6b21b')+eye(28,20,2)+eye(36,20,2)+p('M25 52l7 10 7-10','#6b4426'),
+tikus:p('M12 46C0 46 2 60 18 58',0,'#c98f8f',3)+e(31,42,21,14,'#9a8f88')+p('M44 32l18 14-18 6z','#9a8f88')+c(43,27,8,'#c9a5a0')+eye(51,40)+c(62,46,2.5,'#d9707a'),
+ara:p('M6 14q22 14 52 2',0,'#7a4a26',5)+c(20,34,11,'#c2453d')+c(43,32,11,'#d76a35')+c(32,49,11,'#a83a50')+e(46,10,11,6,'#2f8f4e'),
+pakis:p('M32 62Q28 30 34 6',0,'#2f7d43',4)+[0,1,2,3,4].map(i=>e(21,16+i*9,5+i*2,3.5,'#46a65a')+e(44,13+i*9,5+i*2,3.5,'#46a65a')).join(''),
+kijang:p('M18 42v18M26 44v16M40 44v16M48 42v18',0,'#7a4a26',4)+e(32,38,20,11,'#b9743a')+p('M44 36l4-18h10l-4 22z','#b9743a')+e(54,17,9,7,'#c9854a')+p('M50 12l-4-9M56 11l4-8',0,'#5c391c')+eye(56,16),
+macan:p('M10 42C0 40 2 22 10 20',0,'#e3a63a',5)+e(28,42,21,13,'#e9b044')+p('M16 50v10M38 50v10',0,'#d6982c',6)+c(46,28,15,'#f0bd55')+c(35,15,5,'#d6982c')+c(57,15,5,'#d6982c')+eye(41,26)+eye(52,26)+c(46,34,3,'#6b3b12')+c(18,40,3,'#4a2c10')+c(28,46,3,'#4a2c10')+c(28,35,3,'#4a2c10'),
+bakteri:`<rect x="8" y="18" width="42" height="18" rx="9" fill="#8e6bc1" transform="rotate(-20 29 27)"/>`+`<rect x="22" y="40" width="36" height="16" rx="8" fill="#b08ad9" transform="rotate(12 40 48)"/>`+c(20,30,2,'#fff')+c(32,26,2,'#fff')+c(40,48,2,'#fff')+p('M50 14q8-2 6-10M22 46q-10 2-12 12',0,'#6d4e9c',2),
+botol:p('M26 4h12v10l7 10v36H19V24l7-10z','#bfe9f5','#3c7f99')+`<rect x="19" y="32" width="26" height="14" fill="#e74c3c"/>`,
+plastik:p('M14 20L22 6l5 14h10l5-14l8 14l6 40H8z','#e8e8f2','#8a8aa8'),
+kaleng:`<rect x="18" y="10" width="28" height="46" rx="6" fill="#b9c0c6"/><rect x="18" y="22" width="28" height="20" fill="#2e6fd6"/>`+e(32,11,14,4,'#dfe4e8'),
+styro:p('M12 22h40l-6 36H18z','#fff','#8a8a8a')+e(32,22,21,6,'#eee'),
+ban:c(32,32,26,'#2b2b2b')+c(32,32,13,'#8fa9b3'),
+deterjen:p('M16 20h32v40H16zM22 8h14v12H22z','#f39c12')+c(32,40,10,'#fff'),
+ikan:e(28,32,20,12,'#f08a3c')+p('M45 32l17-13v26z','#d96d22')+eye(18,29),
+udang:p('M52 16C20 8 6 30 20 48q8 8 20 6',0,'#ef7d6a',12)+eye(48,15)+p('M54 14q8 4 6 18',0,'#b84c3c',2),
+daun:p('M8 56C8 20 30 8 58 8C58 40 40 58 8 56Z','#7fae3b')+p('M8 56L46 20',0,'#4d7a2a')
+};
+const icon=k=>S(I[k]);
+const star=(f)=>S(p('M32 3l9 18 20 3-15 14 4 21-18-10-18 10 4-21L3 24l20-3z',f,'#8a5a10'));
+
+const bird=S(p('M22 70v10M38 70v10',0,'#7a4a26',4)+p('M10 52L0 66l18-4z','#12618a')+e(32,48,24,24,'#1d9bc9')+e(36,56,15,15,'#fff1b8')+c(40,28,18,'#1d9bc9')+p('M34 12q-2-12 8-11q-3 4 0 10','#f6b93b')+c(46,25,7,'#fff')+eye(48,25,3.5)+p('M55 29l16 6-17 6z','#f6821f')+p('M12 42q18-8 24 12q-18 8-24-12','#12618a'),'0 0 72 82');
+const say=t=>`<div class="bird">${bird}<div class="bubble"><b>Eco Bird</b><br>${t}</div></div>`;
+const guardian=`<path d="M-16 0v34M10 0v34" stroke="#4a3320" stroke-width="13" stroke-linecap="round"/><path d="M-26-48h46l6 52h-58z" fill="#2f8f4e"/><path d="M-26-42l-18 30M20-42l20-26" stroke="#d99a66" stroke-width="10" stroke-linecap="round"/><path d="M-14-48l11 16 11-16" fill="#f6b93b"/><circle cx="-3" cy="-68" r="23" fill="#e8ad77"/><path d="M-28-76q25-38 50 0z" fill="#8a5a30"/><rect x="-36" y="-80" width="66" height="9" rx="4" fill="#6b4426"/><circle cx="-11" cy="-65" r="3" fill="#222"/><circle cx="6" cy="-65" r="3" fill="#222"/><path d="M-11-55q8 8 16 0" stroke="#7a3b20" stroke-width="3" fill="none"/>`;
+const abah=S(p('M12 100q4-46 38-46t38 46z','#26303a')+c(50,36,24,'#d79c68')+p('M25 30q4-30 50 0q-25-9-50 0','#2c4f7c')+p('M40 12l12-9 6 12','#2c4f7c')+p('M36 48q14 22 28 0q-14 6-28 0','#e9e6df')+eye(41,35,3)+eye(59,35,3)+p('M36 28l10 1M54 29l10-1',0,'#eee'),'0 0 100 100');
+
+function scene({veg=1,water=1,habitat=1,house=false,hero=false,road=false}={}){
+ const tree=(x,y,s)=>`<g transform="translate(${x} ${y}) scale(${s})"><path d="M-7 0v-60h14V0z" fill="#6b4426"/><circle cy="-88" r="40" fill="#2f8f4e"/><circle cx="-28" cy="-66" r="27" fill="#3ea35c"/><circle cx="28" cy="-68" r="29" fill="#246f43"/></g>`;
+ const stump=(x,y)=>`<g transform="translate(${x} ${y})"><path d="M-14 0l3-24h22l3 24z" fill="#7a4a26"/><ellipse cy="-24" rx="11" ry="5" fill="#d9ad74"/></g>`;
+ const spot=[[55,300,1.1],[760,320,1.2],[150,255,.75],[640,265,.8],[250,235,.6],[705,250,.7],[95,390,1],[560,240,.55]];
+ const n=Math.round(veg*8);
+ const wc=water>.66?'#35a7dc':water>.33?'#5d9a98':'#7d7448';
+ let o=`<rect width="800" height="450" fill="${veg>.4?'#a8e0f2':'#e8d6ae'}"/><circle cx="690" cy="70" r="38" fill="#ffd75a"/>
+ <g fill="#fff"><ellipse cx="150" cy="70" rx="55" ry="20"/><ellipse cx="190" cy="58" rx="34" ry="22"/><ellipse cx="470" cy="48" rx="46" ry="16"/></g>
+ <path d="M0 240L130 90l110 130 90-105 130 130 140-140 200 170v175H0z" fill="${veg>.4?'#6fae8c':'#b09a74'}"/>
+ <path d="M0 260q130-70 260-10t270-5t270-10v215H0z" fill="${veg>.4?'#4f9a52':'#a58850'}"/>
+ <path d="M345 150h80l14 130h-108z" fill="#7d7266"/><path d="M370 152h30l10 130h-48z" fill="${wc}"/><path d="M378 165v100M393 175v95" stroke="#fff" stroke-width="3" opacity=".7"/>
+ <path d="M0 330q200-55 380-40t420 70v90H0z" fill="${veg>.4?'#7cc04f':'#bd9457'}"/>
+ <path d="M355 280h60q60 50 10 90t60 80H275q-40-45 45-90t35-80z" fill="${wc}"/>
+ <g fill="#8d8579"><ellipse cx="345" cy="285" rx="22" ry="13"/><ellipse cx="432" cy="290" rx="26" ry="15"/><ellipse cx="300" cy="420" rx="25" ry="12"/></g>`;
+ spot.forEach(([x,y,s],i)=>o+= i<n?tree(x,y,s):stump(x,y));
+ if(house) o+=`<g transform="translate(205 335)"><path d="M-48 20v20M0 20v20M48 20v20" stroke="#4a3320" stroke-width="7"/><rect x="-56" y="-28" width="112" height="50" fill="#d9b072"/><path d="M-56-14h112M-56 2h112" stroke="#a97d45" stroke-width="2"/><rect x="-12" y="-16" width="24" height="38" fill="#6b4426"/><path d="M-84-18Q-40-34 0-76Q40-34 84-18l-4 6Q30-24 0-36Q-30-24-80-12z" fill="#3b2c22"/><path d="M-8-68l-14-20M8-68l14-20" stroke="#3b2c22" stroke-width="5"/></g>`;
+ if(road) o+=`<path d="M0 372L800 300v45L0 430z" fill="#6f6a66"/><path d="M0 401L800 322" stroke="#f6d34a" stroke-width="5" stroke-dasharray="24 18"/>`;
+ const an=(k,x,y,s)=>`<g transform="translate(${x} ${y}) scale(${s})">${I[k]}</g>`;
+ if(habitat>.15) o+=an('burung',250,90,.8);
+ if(habitat>.45) o+=an('kijang',555,300,1.3)+an('katak',455,385,.7);
+ if(habitat>.75) o+=an('elang',500,85,1.2)+an('burung',90,130,.6)+an('macan',110,330,1.1);
+ if(water>.66) o+=an('ikan',350,385,.6)+an('ikan',395,320,.4);
+ else if(water<.34) o+=`<g transform="translate(375 385) rotate(180) scale(.6)">${I.ikan}</g>`+an('botol',335,330,.6)+an('plastik',400,405,.7)+an('kaleng',385,300,.45);
+ if(hero) o+=`<g transform="translate(655 395) scale(1.15)">${guardian}</g>`;
+ return `<svg viewBox="0 0 800 450" role="img" aria-label="Ilustrasi hutan${veg>.6&&water>.6?' yang hijau dengan sungai bersih':' yang mengalami kerusakan'}">${o}</svg>`;
+}
+
+/* ---------- STATUS ---------- */
+const KEY='ecoRescueV1';
+let G={scores:[null,null,null,null,null],story:false,mute:false};
+try{const d=JSON.parse(localStorage.getItem(KEY));if(d&&Array.isArray(d.scores))G=d}catch{}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(G))}catch{}};
+const total=()=>G.scores.reduce((a,b)=>a+(b||0),0);
+const done=()=>G.scores.filter(s=>s!==null).length;
+const LV=[
+ ['Explore the Forbidden Forest','Komponen biotik dan abiotik','daun','Penjelajah Rimba'],
+ ['Ecosystem Connection','Interaksi antarmakhluk hidup','katak','Perangkai Jaring'],
+ ['Environmental Disaster','Masalah lingkungan dan dampaknya','botol','Detektif Lingkungan'],
+ ['Rescue the Ecosystem','Solusi penyelamatan hutan','pohon','Pemulih Alam'],
+ ['The Guardian of Leuweung Larangan','Kearifan lokal dan kesadaran lingkungan','elang','Sahabat Adat']];
+let run={n:0,score:0};
+let ac;
+function beep(ok){if(G.mute)return;try{ac=ac||new AudioContext();(ok?[523,659,784]:[240,180]).forEach((f,i)=>{const o=ac.createOscillator(),g=ac.createGain();o.frequency.value=f;g.gain.value=.06;o.connect(g).connect(ac.destination);o.start(ac.currentTime+i*.09);o.stop(ac.currentTime+i*.09+.12)})}catch{}}
+
+function show(html){app.innerHTML=html;scrollTo(0,0)}
+const on=(s,f)=>$$(s).forEach(el=>el.onclick=()=>f(el));
+const eco=()=>run.n?total()-(G.scores[run.n-1]||0)+Math.max(run.score,G.scores[run.n-1]||0):total();
+function hud(title){return `<div class="hud"><button data-go="map">‹ Peta</button><b>${title}</b><span class="pts">🌿 <span id="eco">${eco()}</span> Eco Points</span><button id="snd" aria-label="Suara">${G.mute?'🔇':'🔊'}</button><div class="bar" role="progressbar" aria-label="Progres misi" aria-valuenow="${done()}" aria-valuemax="5"><i style="width:${done()*20}%"></i></div></div>`}
+function wireHud(){on('#snd',b=>{G.mute=!G.mute;save();b.textContent=G.mute?'🔇':'🔊'})}
+function add(pts){run.score+=pts;const el=$('#eco');if(el)el.textContent=eco()}
+document.addEventListener('click',ev=>{const b=ev.target.closest('[data-go]');if(b){$$('.ghost').forEach(g=>g.remove());run={n:0,score:0};({home,map,help,about,story})[b.dataset.go]()}});
+
+/* ---------- HALAMAN ---------- */
+function home(){show(`<div class="title"><h1>ECO RESCUE MISSION</h1><p>Petualangan Menyelamatkan Leuweung Larangan</p></div>
+<div class="scene">${scene({house:true,hero:true})}</div>
+<div class="row"><button class="btn" data-go="${G.story?'map':'story'}">▶ MULAI GAME</button><button class="btn alt" data-go="help">PETUNJUK</button><button class="btn alt" data-go="about">TENTANG GAME</button></div>`)}
+function help(){show(`<div class="panel"><h2>Petunjuk Bermain</h2>${say('Halo, Eco Guardian! Aku akan menemanimu.')}
+<ol><li>Selesaikan lima level secara berurutan di Peta Misi.</li><li><b>Drag and drop:</b> seret kartu ke kotak tujuan. Bisa juga ketuk kartu, lalu ketuk kotaknya.</li><li>Tekan <b>Periksa</b> atau pilih jawaban. Penjelasan akan muncul setelahnya.</li><li>Poin dihitung dari jawaban pertama. Tiap level bernilai maksimal 100, total 500.</li><li>Level yang sudah selesai boleh diulang. Nilai terbaik yang disimpan.</li></ol>
+<p><b>Penghargaan:</b> Forest Master (425–500), Eco Protector (350–424), Forest Explorer (0–349).</p>
+<div class="row"><button class="btn" data-go="home">‹ Kembali</button></div></div>`)}
+function about(){show(`<div class="panel"><h2>Tentang Game</h2><p>Eco Rescue Mission adalah media pembelajaran Biologi untuk peserta didik SMA/MA. Tujuannya meningkatkan pemahaman tentang interaksi ekosistem dan kesadaran terhadap permasalahan lingkungan melalui kearifan lokal Sunda, Leuweung Larangan.</p>
+<p><b>Capaian dalam permainan:</b></p><ul>${LV.map((l,i)=>`<li>Level ${i+1}: ${l[1]}</li>`).join('')}</ul>
+<p>Tokoh, kampung, dan studi kasus dalam game ini adalah rekaan untuk belajar. Aturan tentang hutan larangan berbeda-beda di tiap masyarakat adat.</p>
+<div class="row"><button class="btn" data-go="home">‹ Kembali</button></div></div>`)}
+function story(){G.story=true;save();show(`<div class="scene">${scene({veg:.4,water:.2,habitat:.3,house:true,hero:true})}</div>
+<div class="panel"><h2>Hutan Memanggilmu</h2><p>Leuweung Larangan merupakan kawasan hutan yang dijaga melalui aturan adat masyarakat Sunda untuk mempertahankan kelestarian alam. Namun, saat ini kawasan hutan menghadapi berbagai ancaman, seperti penebangan pohon, pencemaran sungai, perburuan satwa, dan kerusakan habitat. Kondisi tersebut menyebabkan terganggunya hubungan antarkomponen ekosistem.</p>
+${say('Sebagai <b>Eco Guardian</b>, tugasmu menyelamatkan hutan dan mengembalikan keseimbangan ekosistem. Ada lima level yang harus kamu selesaikan!')}
+<div class="row"><button class="btn" data-go="map">Buka Peta Misi ›</button></div></div>`)}
+function map(){show(`<div class="hud"><button data-go="home">‹ Beranda</button><b>Peta Misi</b><span class="pts">🌿 ${total()} Eco Points</span><div class="bar"><i style="width:${done()*20}%"></i></div><small>${done()} dari 5 level selesai</small></div>
+<div class="map">${LV.map((l,i)=>{const open=i===0||G.scores[i-1]!==null,s=G.scores[i];return `<button class="stop" data-lv="${i+1}" ${open?'':'disabled'}>${icon(l[2])}<div>Level ${i+1}: ${l[0]}<span>${l[1]}</span><span>${s!==null?`✅ Selesai, skor ${s}/100`:open?'▶ Siap dimainkan':'🔒 Selesaikan level sebelumnya'}</span></div></button>`}).join('')}</div>
+<div class="row">${done()===5?'<button class="btn" id="fin">🏆 Lihat Hasil Akhir</button>':''}</div>`);
+on('[data-lv]',b=>start(+b.dataset.lv));on('#fin',final)}
+function start(n){run={n,score:0};[null,L1,L2,L3,L4,L5][n]()}
+function frame(body){const n=run.n;show(hud(`Level ${n}: ${LV[n-1][0]}`)+body);wireHud()}
+function finishLevel(){const n=run.n,s=Math.min(100,run.score);G.scores[n-1]=Math.max(s,G.scores[n-1]||0);save();run={n:0,score:0};beep(true);
+show(`${hud(`Level ${n} selesai`)}<div class="panel center"><h2>${s>=80?'Hebat sekali!':s>=60?'Kerja bagus!':'Terus berlatih!'}</h2><div class="big">${s}/100</div>
+<div class="badge">${star('#f6b93b')}<br>Badge: ${LV[n-1][3]}</div>
+<p>${s>=80?'Pemahamanmu tentang materi ini sudah kuat.':'Kamu bisa mengulang level ini untuk memperbaiki nilai.'}</p>
+<div class="row"><button class="btn alt" id="again">↻ Ulangi Level</button>${n<5?'<button class="btn" id="next">Level Berikutnya ›</button>':'<button class="btn" id="next">🏆 Hasil Akhir ›</button>'}</div></div>`);
+wireHud();on('#again',()=>start(n));on('#next',()=>n<5?start(n+1):final())}
+function final(){const t=total(),rank=t>=425?'Forest Master':t>=350?'Eco Protector':'Forest Explorer';
+const msg=t>=425?'Luar biasa! Kamu memahami hubungan dalam ekosistem dan siap menjadi teladan menjaga alam.':t>=350?'Bagus! Kepedulian dan pemahamanmu sudah kuat. Perdalam lagi agar makin mantap.':'Perjalananmu baru dimulai. Jelajahi lagi setiap level, hutan masih menunggumu.';
+show(`<div class="title"><h1>${rank}</h1><p>Leuweung Larangan kembali lestari</p></div><div class="scene">${scene({house:true,hero:true})}</div>
+<div class="panel"><p class="center">“Selamat, Eco Guardian! Kamu telah menyelesaikan misi penyelamatan Leuweung Larangan. Ingatlah bahwa setiap komponen ekosistem saling berhubungan. Menjaga alam bukan hanya tugas penjaga hutan, tetapi tanggung jawab kita bersama.”</p>
+<div class="big">${t}/500</div><p class="center"><b>${done()} dari 5 level diselesaikan.</b> ${msg}</p>
+<div class="badges">${LV.map((l,i)=>`<div class="badge ${G.scores[i]===null?'off':''}">${star('#f6b93b')}<br>${l[3]}<br>Level ${i+1}: ${G.scores[i]??0}/100</div>`).join('')}</div>
+<div class="row"><button class="btn" id="re">↻ Bermain Ulang</button><button class="btn alt" data-go="map">Peta Misi</button></div></div>`);
+on('#re',()=>{G.scores=[null,null,null,null,null];G.story=false;save();home()})}
+
+/* ---------- DRAG AND DROP ---------- */
+let picked=null;
+function dnd(root){
+ picked=null;
+ const unpick=()=>{picked?.classList.remove('sel');picked=null};
+ const place=(chip,z)=>{if(root.dataset.locked)return;
+  if(z.classList.contains('slot')){const other=$('.chip',z);if(other&&other!==chip)$('.pool',root).append(other)}
+  z.append(chip);unpick();root.dispatchEvent(new Event('moved'))};
+ $$('.chip[data-id]',root).forEach(ch=>{
+  let sx,sy,ghost,dragged=false;
+  ch.onpointerdown=ev=>{if(root.dataset.locked)return;sx=ev.clientX;sy=ev.clientY;dragged=false;ch.setPointerCapture(ev.pointerId)};
+  ch.onpointermove=ev=>{if(!ch.hasPointerCapture(ev.pointerId))return;
+   if(!ghost&&Math.hypot(ev.clientX-sx,ev.clientY-sy)>8){dragged=true;unpick();ghost=ch.cloneNode(true);ghost.classList.add('ghost');ghost.style.width=ch.offsetWidth+'px';document.body.append(ghost)}
+   if(ghost){ghost.style.left=ev.clientX+'px';ghost.style.top=ev.clientY+'px';if(ev.clientY<70)scrollBy(0,-12);if(ev.clientY>innerHeight-70)scrollBy(0,12)}};
+  ch.onpointerup=ev=>{if(!ghost)return;ghost.remove();ghost=null;const z=document.elementFromPoint(ev.clientX,ev.clientY)?.closest('[data-zone]');if(z&&root.contains(z))place(ch,z)};
+  ch.onpointercancel=()=>{ghost?.remove();ghost=null};
+  ch.onclick=ev=>{ev.stopPropagation();if(root.dataset.locked)return;if(dragged){dragged=false;return}
+   if(picked&&picked!==ch){place(picked,ch.parentElement);return}
+   if(picked===ch)unpick();else{picked=ch;ch.classList.add('sel')}};
+ });
+ $$('[data-zone]',root).forEach(z=>{z.tabIndex=0;z.onclick=()=>{if(picked)place(picked,z)};z.onkeydown=ev=>{if(ev.key==='Enter'&&ev.target===z&&picked)place(picked,z)}});
+}
+const chip=it=>`<button class="chip" data-id="${it.id}" data-a="${it.a}">${icon(it.i)}${it.n}</button>`;
+/* aktivitas seret: items {id,n,i,a(jawaban),why}; pts per item */
+function dragTask({head,intro,body,items,pts,note='',next,label='Lanjut ›',extra}){
+ frame(`<div class="panel" id="task"><h2>${head}</h2>${say(intro)}<div class="pool" data-zone="pool">${shuffle(items).map(chip).join('')}</div>${body}<div id="out" aria-live="polite"></div><div class="row"><button class="btn" id="cek" disabled>Periksa Jawaban</button></div></div>`);
+ const root=$('#task');dnd(root);
+ root.addEventListener('moved',()=>$('#cek').disabled=!!$('.pool .chip',root));
+ $('#cek').onclick=()=>{root.dataset.locked=1;let ok=0;
+  items.forEach(it=>{const ch=$(`.chip[data-id="${it.id}"]`,root),z=ch.parentElement.dataset.zone,r=z===it.a;ch.classList.add(r?'ok':'no');if(r)ok++});
+  add(ok*pts);beep(ok===items.length);
+  $('#out').innerHTML=`<div class="fb ${ok===items.length?'':'no'}"><b>${ok} dari ${items.length} benar, +${ok*pts} poin.</b><ul>${items.map(it=>`<li>${$(`.chip[data-id="${it.id}"]`,root).classList.contains('ok')?'✅':'❌'} ${it.why}</li>`).join('')}</ul>${note?`<p>${note}</p>`:''}</div>`;
+  const b=$('#cek');b.textContent=label;b.onclick=next;extra?.(ok)};
+}
+/* kuis pilihan ganda: opsi pertama = benar */
+function quiz(box,q,pts,next,onAnswer){
+ box.innerHTML=`<h3>${q.q}</h3><div class="opts">${shuffle(q.o.map((t,i)=>[t,i])).map(([t,i])=>`<button class="opt" data-i="${i}">${t}</button>`).join('')}</div><div aria-live="polite" class="out"></div>`;
+ $$('.opt',box).forEach(b=>b.onclick=()=>{const i=+b.dataset.i,r=i===0;
+  $$('.opt',box).forEach(x=>{x.disabled=true;if(x.dataset.i==='0'){x.classList.add('ok');x.prepend('✅ ')}});
+  if(!r){b.classList.add('no');b.prepend('❌ ')}
+  if(r)add(pts);beep(r);onAnswer?.(i);
+  $('.out',box).innerHTML=`<div class="fb ${r?'':'no'}"><b>${r?`Benar! +${pts} poin.`:'Belum tepat.'}</b> ${!r&&q.bad?q.bad[i-1]+' ':''}${q.e}</div><div class="row" style="margin-top:12px"><button class="btn nx">Lanjut ›</button></div>`;
+  $('.nx',box).onclick=next;});
+ box.style.display='grid';box.style.gap='10px';
+}
+
+/* ---------- LEVEL 1 ---------- */
+function L1(){
+ const O=[['matahari','Cahaya matahari',86,15,'Abiotik','Sumber energi utama ekosistem. Tumbuhan memakainya untuk fotosintesis.'],
+ ['udara','Udara',45,11,'Abiotik','Menyediakan CO₂ untuk fotosintesis dan O₂ untuk respirasi.'],
+ ['pohon','Pohon',12,38,'Biotik','Produsen. Menjadi habitat satwa dan akarnya membantu menahan tanah serta menyerap air.'],
+ ['burung','Burung',31,23,'Biotik','Konsumen. Banyak jenis burung membantu memencarkan biji atau mengendalikan serangga.'],
+ ['belalang','Serangga (belalang)',70,63,'Biotik','Konsumen tingkat I yang memakan daun dan menjadi makanan katak atau burung.'],
+ ['rumput','Rumput',20,76,'Biotik','Produsen yang membuat makanan sendiri dan melindungi permukaan tanah.'],
+ ['jamur','Jamur',87,84,'Biotik','Banyak jamur berperan sebagai pengurai: memecah sisa makhluk hidup sehingga hara kembali ke tanah.'],
+ ['air','Air',49,73,'Abiotik','Dibutuhkan semua makhluk hidup dan menjadi habitat organisme perairan.'],
+ ['tanah','Tanah',37,90,'Abiotik','Tempat tumbuh dan sumber air serta mineral. Di dalam tanah juga hidup banyak organisme.']];
+ const seen=new Set();
+ frame(`<div class="panel"><h2>Jelajahi Hutan Larangan</h2>${say('Ketuk <b>9 lingkaran</b> di dalam hutan untuk mengenali isinya. Temukan semuanya untuk mendapat 10 poin.')}
+ <div class="scene">${scene({habitat:.2})}${O.map((o,i)=>`<button class="hot" style="left:${o[2]}%;top:${o[3]}%" data-o="${i}" aria-label="${o[1]}">${icon(o[0])}</button>`).join('')}</div>
+ <div class="fb" id="info" aria-live="polite">Belum ada objek yang dipilih.</div><div class="row"><b id="cnt">0/9 ditemukan</b><button class="btn" id="go" disabled>Tantangan Pengelompokan ›</button></div></div>`);
+ on('[data-o]',b=>{const o=O[+b.dataset.o];$('#info').innerHTML=`<b>${o[1]} (${o[4]})</b><br>${o[5]}`;b.classList.add('seen');
+  if(!seen.has(o[0])){seen.add(o[0]);$('#cnt').textContent=`${seen.size}/9 ditemukan`;if(seen.size===9){add(10);beep(true);$('#go').disabled=false}}});
+ $('#go').onclick=()=>dragTask({head:'Biotik atau Abiotik?',intro:'Seret setiap objek ke kelompoknya. Tiap jawaban benar bernilai 15 poin.',pts:15,label:'Selesaikan Level ›',next:finishLevel,
+ body:`<div class="zones"><div class="box"><h3>Biotik (hidup)</h3><div class="zone" data-zone="B"></div></div><div class="box"><h3>Abiotik (tak hidup)</h3><div class="zone" data-zone="A"></div></div></div>`,
+ items:[['pohon','Pohon','B','Pohon biotik: tumbuh, bernapas, dan berkembang biak.'],['jamur','Jamur','B','Jamur biotik: makhluk hidup pengurai, bukan tumbuhan.'],['belalang','Belalang','B','Belalang biotik: hewan konsumen.'],['air','Air','A','Air abiotik: faktor fisik-kimia yang diperlukan makhluk hidup.'],['tanah','Tanah','A','Tanah digolongkan abiotik sebagai medium, walaupun banyak organisme hidup di dalamnya.'],['matahari','Cahaya matahari','A','Cahaya matahari abiotik: sumber energi.']].map(([i,n,a,why])=>({id:i,i,n,a,why}))});
+}
+
+/* ---------- LEVEL 2 ---------- */
+function L2(){chain()}
+function chain(){
+ const it=[['rumput','Rumput','Rumput adalah produsen, jadi berada di awal rantai.'],['belalang','Belalang','Belalang memakan rumput (konsumen I).'],['katak','Katak','Katak memangsa belalang (konsumen II).'],['ular','Ular','Ular memangsa katak (konsumen III).'],['elang','Elang','Elang memangsa ular (konsumen puncak).']].map(([i,n,why],k)=>({id:i,i,n,a:'s'+k,why}));
+ dragTask({head:'1 dari 4: Susun Rantai Makanan',intro:'Urutkan dari yang <b>dimakan</b> ke yang <b>memakan</b>. Panah menunjukkan arah aliran energi. Tiap posisi benar 5 poin.',pts:5,items:it,next:web,
+ body:`<div class="chain">${it.map((_,k)=>`${k?'<span class="arrow">→</span>':''}<div class="slot" data-zone="s${k}"><small>${k+1}</small></div>`).join('')}</div>`,
+ note:'Saat elang mati, jamur dan bakteri menguraikannya sehingga hara kembali ke tanah dan dipakai rumput lagi.'});
+}
+function web(){
+ const N={rumput:[28,90,'Rumput'],ara:[75,90,'Buah ara'],belalang:[13,66,'Belalang'],tikus:[52,66,'Tikus'],kutilang:[86,66,'Kutilang'],katak:[13,40,'Katak'],ular:[34,22,'Ular'],elang:[70,10,'Elang']};
+ const E=[['rumput','belalang'],['rumput','tikus'],['ara','tikus'],['ara','kutilang'],['belalang','katak'],['katak','ular'],['tikus','ular'],['tikus','elang'],['ular','elang'],['kutilang','elang']];
+ const blanks=['belalang','tikus','katak','ular','elang'];
+ const why={belalang:'Belalang memakan rumput dan dimakan katak.',tikus:'Tikus memakan biji rumput dan buah ara, lalu dimangsa ular dan elang.',katak:'Katak memakan belalang dan dimangsa ular.',ular:'Ular memangsa katak dan tikus, lalu dimangsa elang.',elang:'Elang memangsa tikus, ular, dan kutilang.'};
+ const lines=E.map(([a,b])=>{const [x1,y1]=N[a],[x2,y2]=N[b],X1=x1*6.4,Y1=y1*5.2,X2=x2*6.4,Y2=y2*5.2,d=Math.hypot(X2-X1,Y2-Y1),ux=(X2-X1)/d,uy=(Y2-Y1)/d,ex=X2-ux*54,ey=Y2-uy*54;
+  return `<path d="M${X1+ux*50} ${Y1+uy*50}L${ex} ${ey}" stroke="#7a4a26" stroke-width="3"/><path d="M${ex+ux*10} ${ey+uy*10}L${ex-uy*6} ${ey+ux*6}L${ex+uy*6} ${ey-ux*6}z" fill="#7a4a26"/>`}).join('');
+ dragTask({head:'2 dari 4: Lengkapi Jaring-Jaring Makanan',intro:'Panah mengarah dari makanan ke pemakannya. Baca arah panah lalu isi <b>5 kotak kosong</b>. Tiap kotak benar 5 poin.',pts:5,next:roles,
+ items:blanks.map(b=>({id:b,i:b,n:N[b][2],a:b,why:why[b]})),
+ body:`<div class="webwrap"><div class="web"><svg class="lines" viewBox="0 0 640 520" preserveAspectRatio="none" aria-hidden="true">${lines}</svg>${Object.entries(N).map(([k,[x,y,n]])=>{const eats=E.filter(a=>a[0]===k).map(a=>blanks.includes(a[1])?'kotak':N[a[1]][2]);const from=E.filter(a=>a[1]===k).map(a=>blanks.includes(a[0])?'kotak':N[a[0]][2]);
+  return `<div class="node" style="left:${x}%;top:${y}%">${blanks.includes(k)?`<div class="slot" data-zone="${k}" aria-label="Kotak kosong, memakan ${from.join(', ')}"><small>?</small></div>`:`<div class="chip fixed">${icon(k==='kutilang'?'burung':k)}${n}</div>`}</div>`}).join('')}</div></div>`,
+ note:'Jaring-jaring makanan adalah gabungan beberapa rantai makanan. Makin beragam jalurnya, ekosistem umumnya makin tahan terhadap gangguan.'});
+}
+function roles(){
+ dragTask({head:'3 dari 4: Siapa Berperan Apa?',intro:'Kelompokkan organisme menjadi produsen, konsumen, atau pengurai. Tiap jawaban benar 5 poin.',pts:5,next:()=>relations(0),
+ body:`<div class="zones">${[['P','Produsen'],['K','Konsumen'],['D','Pengurai']].map(([z,n])=>`<div class="box"><h3>${n}</h3><div class="zone" data-zone="${z}"></div></div>`).join('')}</div>`,
+ items:[['pohon','Pohon rasamala','P','Rasamala berfotosintesis, jadi produsen.'],['kijang','Kijang','K','Kijang memakan tumbuhan (herbivor, konsumen I).'],['macan','Macan tutul','K','Macan tutul memangsa hewan lain (karnivor).'],['jamur','Jamur kayu','D','Jamur kayu menguraikan batang mati.'],['bakteri','Bakteri pembusuk','D','Bakteri pembusuk menguraikan sisa organisme menjadi zat sederhana.']].map(([i,n,a,why])=>({id:i,i,n,a,why}))});
+}
+const REL=[
+ {q:'Macan tutul menangkap dan memakan seekor kijang. Interaksi ini disebut…',o:['Predasi','Kompetisi','Mutualisme','Komensalisme'],e:'Predasi adalah hubungan pemangsa dan mangsa.'},
+ {q:'Dua pohon muda yang tumbuh berdekatan saling berebut cahaya, air, dan hara. Interaksi ini disebut…',o:['Kompetisi','Predasi','Parasitisme','Mutualisme'],e:'Kompetisi terjadi saat organisme memerlukan sumber daya terbatas yang sama.'},
+ {q:'Lebah mengambil nektar sekaligus membantu penyerbukan bunga. Ini contoh simbiosis…',o:['Mutualisme','Komensalisme','Parasitisme','Amensalisme'],e:'Pada mutualisme, kedua pihak diuntungkan.'},
+ {q:'Anggrek menempel pada batang pohon untuk memperoleh cahaya tanpa mengambil makanan dari pohon. Ini contoh…',o:['Komensalisme','Parasitisme','Mutualisme','Predasi'],e:'Anggrek diuntungkan, pohon pada umumnya tidak dirugikan atau diuntungkan.'},
+ {q:'Benalu menyerap air dan mineral dari pohon inangnya. Ini contoh…',o:['Parasitisme','Komensalisme','Mutualisme','Kompetisi'],e:'Pada parasitisme satu pihak untung dan inangnya dirugikan.'}];
+function relations(k){frame(`<div class="panel"><h2>4 dari 4: Predasi, Kompetisi, Simbiosis</h2><p>Soal ${k+1} dari ${REL.length}</p><div id="q"></div></div>`);quiz($('#q'),REL[k],5,()=>k+1<REL.length?relations(k+1):finishLevel())}
+
+/* ---------- LEVEL 3 ---------- */
+const DIS=[
+ {t:'Penebangan Pohon',before:{},after:{veg:.1,habitat:.2,water:.6},c:'Sebagian besar pohon di lereng atas kampung ditebang. Beberapa minggu kemudian burung jarang terlihat dan air sungai keruh setelah hujan.',qs:[
+  {p:17,q:'Mengapa jumlah burung di kawasan itu berkurang?',o:['Tempat bersarang, berlindung, dan sumber pakannya hilang','Burung tidak lagi membutuhkan oksigen','Tanah berubah menjadi komponen biotik','Cahaya matahari berhenti sampai ke hutan'],e:'Pohon adalah habitat. Jika hilang, satwa pindah, sulit berkembang biak, atau mati.'},
+  {p:17,q:'Mengapa sungai menjadi keruh setelah hujan?',o:['Tanah tanpa tajuk dan akar mudah tererosi lalu terbawa ke sungai','Ikan menghasilkan lumpur lebih banyak','Fotosintesis di hutan meningkat tajam','Air hujan selalu berwarna cokelat'],e:'Tajuk mengurangi hantaman hujan dan akar mengikat tanah. Tanpa keduanya, erosi dan risiko longsor meningkat.'}]},
+ {t:'Pencemaran Sungai',before:{},after:{water:0,habitat:.5},c:'Limbah deterjen dan sampah organik dibuang ke sungai. Alga dan tumbuhan air tumbuh sangat lebat, lalu banyak ikan mati.',qs:[
+  {p:17,q:'Urutan sebab-akibat yang paling tepat adalah…',o:['Nutrien berlebih → ledakan alga → pembusukan oleh bakteri → oksigen terlarut turun → ikan mati','Nutrien berlebih → oksigen terus naik → ikan mati','Ikan mati → deterjen terbentuk → alga hilang','Alga bertambah → bakteri hilang → air makin jernih'],e:'Peristiwa ini disebut eutrofikasi. Bakteri pengurai memakai banyak oksigen saat menguraikan bahan organik.'},
+  {p:17,q:'Jika banyak ikan pemakan jentik nyamuk mati, apa yang mungkin terjadi?',o:['Populasi nyamuk cenderung meningkat dan pemakan ikan kekurangan makanan','Tidak ada pengaruh karena tiap makhluk hidup berdiri sendiri','Nyamuk ikut punah seketika','Jumlah produsen menjadi nol'],e:'Hilangnya satu populasi memengaruhi mangsa dan pemangsanya dalam jaring makanan.'}]},
+ {t:'Kerusakan Habitat Satwa',before:{},after:{veg:.5,habitat:.2,road:true},c:'Jalan dan lahan terbuka memotong hutan menjadi bagian-bagian kecil. Di salah satu bagian, ular makin jarang karena terus diburu, lalu sawah warga diserbu tikus.',qs:[
+  {p:16,q:'Mengapa tikus menjadi sangat banyak?',o:['Pemangsa alaminya berkurang sehingga populasi tikus kurang terkendali','Tikus berubah menjadi produsen','Ular dan tikus sebelumnya bersimbiosis mutualisme','Jalan menghasilkan makanan bagi tikus'],e:'Predasi membantu mengendalikan populasi mangsa.'},
+  {p:16,q:'Apa dampak terpecahnya hutan (fragmentasi) bagi satwa seperti macan tutul?',o:['Ruang jelajah dan peluang bertemu pasangan berkurang, konflik dengan manusia bisa meningkat','Ruang jelajah otomatis bertambah luas','Keanekaragaman genetik pasti meningkat','Satwa tidak terpengaruh karena masih ada pohon'],e:'Populasi kecil yang terisolasi lebih rentan. Koridor satwa dapat menghubungkan kembali habitat.'}]}];
+function L3(){
+ let s=0,k=0;
+ const go=()=>{const d=DIS[s];frame(`<div class="panel"><h2>Bencana ${s+1} dari 3: ${d.t}</h2><div class="duo"><figure><div class="scene">${scene(d.before)}</div><figcaption>Sebelum</figcaption></figure><figure><div class="scene">${scene(d.after)}</div><figcaption>Sesudah</figcaption></figure></div>${say(d.c)}<div id="q"></div></div>`);ask()};
+ const ask=()=>{const d=DIS[s];quiz($('#q'),d.qs[k],d.qs[k].p,()=>{k++;if(k<d.qs.length){ask();$('#q').scrollIntoView()}else{k=0;s++;s<DIS.length?go():finishLevel()}})};
+ go();
+}
+
+/* ---------- LEVEL 4 ---------- */
+function L4(){
+ const env={veg:.25,water:.15,habitat:.25};
+ const clamp=v=>Math.max(0,Math.min(1,v));
+ const status=()=>`<div class="scene" id="env">${scene(env)}</div><div class="meters">${[['veg','🌳 Tutupan hutan'],['water','💧 Kebersihan sungai'],['habitat','🦌 Habitat satwa']].map(([k,n])=>`<div>${n}: ${Math.round(env[k]*100)}%<span class="bar"><i style="width:${env[k]*100}%"></i></span></div>`).join('')}</div>`;
+ const paint=()=>$('#st').innerHTML=status();
+ const page=(h,t,inner)=>{frame(`<div class="panel"><h2>${h}</h2><div id="st" style="display:grid;gap:8px">${status()}</div>${say(t)}${inner}</div>`)};
+ function choice(h,t,q,key,next){page(h,t,'<div id="q"></div>');quiz($('#q'),q,20,next,i=>{env[key]=clamp(env[key]+(i===0?.6:-.1));paint()})}
+ const veg=()=>choice('Misi 1 dari 5: Pulihkan Vegetasi','Lereng gundul harus dipulihkan. Setiap pilihanmu mengubah kondisi hutan.',{q:'Tindakan pemulihan mana yang paling tepat?',
+  o:['Menanam beragam jenis pohon asli setempat, lalu merawat dan memantaunya','Menanam satu jenis pohon cepat panen untuk ditebang serentak','Membersihkan semak dan anakan alami lalu menyemen lereng','Menanam tanaman hias dari luar daerah yang mudah menyebar'],
+  bad:['Hutan satu jenis miskin habitat dan kembali gundul saat dipanen.','Semen mencegah air meresap dan mematikan regenerasi alami.','Jenis asing yang invasif dapat mendesak tumbuhan asli.'],e:'Jenis asli yang beragam cocok dengan kondisi setempat dan mendukung lebih banyak satwa. Perawatan penting agar bibit bertahan.'},'veg',river);
+ function river(){
+  const junk=[['botol','Botol plastik',14,22,1],['ikan','Ikan',33,58,0],['plastik','Kantong plastik',52,18,1],['udang','Udang',72,38,0],['kaleng','Kaleng',86,70,1],['daun','Daun gugur',16,74,0],['styro','Gelas styrofoam',49,80,1],['ban','Ban bekas',85,18,1],['deterjen','Kemasan deterjen',60,52,1],['katak','Katak',27,36,0]];
+  let left=6,err=0;
+  page('Misi 2 dari 5: Bersihkan Sungai','Ketuk <b>6 sampah</b> untuk mengangkatnya. Jangan ambil makhluk hidup atau bahan alami. Salah ambil mengurangi 4 poin.',
+  `<div class="river">${junk.map((j,i)=>`<button class="junk" data-j="${i}" style="left:${j[2]}%;top:${j[3]}%">${icon(j[0])}<br>${j[1]}</button>`).join('')}</div><div id="out" class="fb" aria-live="polite">Sampah tersisa: 6</div><div class="row"><button class="btn" id="nx" disabled>Lanjut ›</button></div>`);
+  on('[data-j]',b=>{const j=junk[+b.dataset.j];
+   if(j[4]){b.remove();left--;env.water=clamp(env.water+.12);beep(true)}
+   else{b.disabled=true;err++;env.water=clamp(env.water-.05);beep(false)}
+   paint();
+   $('#out').className='fb'+(j[4]?'':' no');
+   $('#out').innerHTML=j[4]?`${j[1]} diangkat. Sampah ini sulit terurai. Sampah tersisa: ${left}`:`${j[1]} jangan diambil! ${j[0]==='daun'?'Daun gugur adalah sumber makanan alami bagi organisme sungai.':'Ini bagian dari komunitas sungai.'} Sampah tersisa: ${left}`;
+   if(!left){const s=Math.max(0,20-err*4);add(s);$$('.junk').forEach(x=>x.disabled=true);$('#nx').disabled=false;$('#out').className='fb';$('#out').innerHTML=`<b>Sungai lebih bersih! +${s} poin.</b> Membersihkan saja tidak cukup. Sampah juga harus dicegah dari sumbernya dengan mengurangi, memilah, dan mengolahnya.`}});
+  $('#nx').onclick=habitat;
+ }
+ const habitat=()=>choice('Misi 3 dari 5: Lindungi Habitat Satwa','Satwa mulai kembali, tetapi jerat pemburu ditemukan di dalam hutan.',{q:'Apa tindakan terbaik?',
+  o:['Melapor ke petugas dan tokoh adat, patroli bersama, serta menjaga koridor satwa','Menangkap semua satwa dan memeliharanya di rumah','Memasang jerat tambahan untuk menjebak pemburu','Membiarkannya karena alam akan pulih sendiri'],
+  bad:['Memelihara satwa liar mencabutnya dari jaring makanan dan bisa melanggar hukum.','Jerat dapat melukai satwa maupun manusia.','Perburuan yang dibiarkan dapat membuat populasi lokal punah.'],e:'Perlindungan efektif melibatkan masyarakat, aturan adat, dan petugas konservasi.'},'habitat',conserve);
+ const conserve=()=>choice('Misi 4 dari 5: Pilih Strategi Konservasi','Warga membutuhkan kayu bakar dan penghasilan. Hutan juga harus tetap lestari.',{q:'Strategi mana yang paling berkelanjutan?',
+  o:['Menyusun zonasi bersama warga: kawasan inti dilindungi, kebun campuran dan energi alternatif dikembangkan di luarnya','Mengizinkan siapa pun menebang asal membayar','Mengubah kawasan inti menjadi tempat wisata massal tanpa batas pengunjung','Melarang total tanpa memberi alternatif atau mengajak warga bicara'],
+  bad:['Bayaran tidak menggantikan fungsi hutan yang hilang.','Wisata tanpa batas memicu sampah, kerusakan tanah, dan gangguan satwa.','Larangan tanpa jalan keluar sulit dipatuhi.'],e:'Konservasi yang bertahan lama menjaga fungsi ekologi sekaligus memperhatikan kebutuhan masyarakat.'},'veg',avoid);
+ function avoid(){
+  const items=[['pohon','Menanam pohon di tepi sungai','Y','Vegetasi tepi sungai menahan erosi dan menyaring limpasan.'],['daun','Mengomposkan sampah organik','Y','Kompos mengembalikan hara ke tanah.'],['matahari','Membakar lahan untuk membuka kebun','N','Pembakaran merusak habitat, organisme tanah, dan mencemari udara.'],['ikan','Menangkap ikan dengan racun','N','Racun membunuh ikan kecil dan organisme lain yang bukan sasaran.'],['burung','Berburu burung pemencar biji','N','Tanpa pemencar biji, regenerasi hutan terhambat.']].map(([i,n,a,why],k)=>({id:'a'+k,i,n,a,why}));
+  dragTask({head:'Misi 5 dari 5: Lakukan atau Hindari?',intro:'Pisahkan tindakan yang menjaga ekosistem dan yang merusaknya. Tiap jawaban benar 4 poin.',pts:4,items,next:recap,label:'Lihat Kondisi Hutan ›',
+   body:`<div class="zones"><div class="box"><h3>✅ Lakukan</h3><div class="zone" data-zone="Y"></div></div><div class="box"><h3>⛔ Hindari</h3><div class="zone" data-zone="N"></div></div></div>`,
+   extra:ok=>{env.habitat=clamp(env.habitat+(ok-3)*.08)}});
+ }
+ function recap(){const avg=(env.veg+env.water+env.habitat)/3;page('Kondisi Hutan Setelah Misimu',avg>.75?'Lihat! Hutan makin hijau, sungai bersih, dan satwa kembali.':'Hutan mulai pulih, tetapi masih ada bagian yang perlu diperbaiki. Coba ulangi level ini.','<p>Di dunia nyata, pemulihan ekosistem memerlukan waktu bertahun-tahun.</p><div class="row"><button class="btn" id="nx">Selesaikan Level ›</button></div>');$('#nx').onclick=finishLevel}
+ veg();
+}
+
+/* ---------- LEVEL 5 ---------- */
+const ADAT=[
+ {q:'Kasus 1: Seorang warga ingin menebang pohon besar di leuweung larangan kampung ini untuk membangun rumah. Apa keputusanmu?',o:['Menjelaskan aturan kawasan, lalu membantu mencari kayu dari kebun atau sumber yang diizinkan melalui musyawarah','Membantunya menebang pada malam hari','Mengizinkan karena hanya satu pohon','Mempermalukannya di media sosial tanpa bicara'],e:'Menghormati aturan sambil mencari jalan keluar menjaga hutan dan hubungan antarwarga.'},
+ {q:'Kasus 2: Mata air kampung mengecil saat kemarau. Ditemukan pembukaan lahan di sekitar hulu.',o:['Bermusyawarah, menghentikan pembukaan lahan, dan memulihkan vegetasi daerah resapan','Menyedot sisa air sebanyak mungkin untuk rumah sendiri','Menebang lebih banyak pohon agar air tidak diserap akar','Menunggu hujan tanpa melakukan apa pun'],e:'Hutan di daerah tangkapan air membantu air meresap dan tersimpan, sehingga menopang mata air.'},
+ {q:'Kasus 3: Pengunjung dari kota ingin masuk ke kawasan larangan untuk membuat konten video.',o:['Meminta mereka menanyakan izin dan aturan kepada penjaga adat, serta menerima bila tidak diperbolehkan','Mengantar diam-diam lewat jalur belakang','Mengizinkan asal sampahnya dibawa pulang','Menyuruh mereka meniru aturan kampung lain'],e:'Tiap masyarakat adat memiliki aturan sendiri. Yang berlaku adalah aturan setempat.'},
+ {q:'Kasus 4: Perusahaan menawarkan uang besar untuk membuka sebagian hutan menjadi tambang batu.',o:['Mengkaji dampak, bermusyawarah terbuka, dan menolak kegiatan yang merusak kawasan lindung melalui jalur adat dan hukum','Menerima segera karena uangnya dapat dibagi','Menerima, lalu menanam bunga di bekas tambang','Menyerahkan keputusan kepada satu orang secara tertutup'],e:'Fungsi hutan sebagai penyimpan air dan habitat sulit digantikan, dan dampaknya ditanggung generasi berikutnya.'},
+ {q:'Kasus 5: Temanmu berkata, “Menjaga hutan itu urusan orang adat saja. Kita di kota tidak ada hubungannya.” Bagaimana tanggapanmu?',o:['Manusia bagian dari ekosistem; air dan udara kita terkait dengan hutan, jadi kita ikut bertanggung jawab lewat tindakan sehari-hari','Setuju, karena kota bukan ekosistem','Setuju asalkan kita tidak pernah berkunjung ke hutan','Hutan hanya penting bagi hewan'],e:'Apa yang terjadi di hulu memengaruhi hilir. Mengurangi sampah, hemat air, dan mendukung konservasi adalah bagian tanggung jawab bersama.'}];
+function L5(){
+ const M=[['Apa itu Leuweung Larangan?','“Leuweung” berarti hutan, “larangan” berarti terlarang. Secara umum, ini kawasan hutan yang pemanfaatannya dibatasi oleh adat, sering kali karena melindungi sumber air atau dianggap penting secara budaya.'],
+ ['Aturan adat','Di kampung dalam cerita ini: tidak menebang, tidak berburu, dan tidak mengambil hasil hutan di kawasan larangan. Masuk hanya dengan izin. <b>Ini contoh.</b> Nama kawasan, aturan, dan sanksi berbeda-beda di tiap masyarakat adat Sunda.'],
+ ['Tanggung jawab masyarakat','Warga saling mengingatkan, ikut menjaga batas kawasan, bermusyawarah, dan mewariskan pengetahuan kepada generasi muda. Ungkapan Sunda yang dikenal luas: “Leuweung ruksak, cai beak, manusa balangsak” (hutan rusak, air habis, manusia sengsara).'],
+ ['Manusia dan ekosistem','Manusia adalah komponen biotik yang bergantung pada air, udara, tanah, dan makhluk hidup lain. Tindakan manusia dapat merusak maupun memulihkan keseimbangan.']];
+ let k=0;
+ const person=t=>`<div class="bird">${abah.replace('<svg','<svg style="width:76px;flex:none"')}<div class="bubble"><b>Abah, Penjaga Adat</b><br>${t}</div></div>`;
+ frame(`<div class="scene">${scene({house:true,hero:true})}</div><div class="panel"><h2>Pertemuan dengan Penjaga Adat</h2>${person('Sampurasun, Eco Guardian. Kamu sudah mengenal isi hutan dan memulihkannya. Sebelum menjadi penjaga, pahami dulu cara kami hidup bersama alam. Buka keempat petuah ini, lalu hadapi tantangan Abah.')}
+ <div class="opts">${M.map((m,i)=>`<button class="opt" data-m="${i}">📜 ${m[0]}</button>`).join('')}</div><div class="fb" id="info" aria-live="polite">Pilih satu petuah.</div><div class="row"><button class="btn" id="go" disabled>Terima Tantangan Akhir ›</button></div></div>`);
+ const seen=new Set();
+ on('[data-m]',b=>{const i=+b.dataset.m;seen.add(i);b.classList.add('ok');$('#info').innerHTML=`<b>${M[i][0]}</b><br>${M[i][1]}`;$('#go').disabled=seen.size<4});
+ const ask=()=>{frame(`<div class="panel"><h2>Tantangan Akhir ${k+1} dari 5</h2>${person('Pikirkan baik-baik. Keputusan penjaga berdampak bagi hutan dan warga.')}<div id="q"></div></div>`);quiz($('#q'),ADAT[k],20,()=>{k++;k<5?ask():finishLevel()})};
+ $('#go').onclick=ask;
+}
+home();
+</script>
+</body></html>
